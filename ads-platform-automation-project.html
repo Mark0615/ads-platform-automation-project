@@ -6,156 +6,207 @@
 <title>Automated Ad-Reporting Pipeline — Case Study | Mark Chen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#1A1F26;--soft:#566173;--faint:#8A93A0;
-    --line:#E6EAEF;--bg:#FBFCFD;--card:#FFFFFF;
-    --acc:#43689E;--acc-soft:#EDF2F8;--teal:#3C8A86;--teal-soft:#E7F1F0;
-    --grad:linear-gradient(120deg,#43689E,#3C8A86);
-    --font:'Inter','Noto Sans TC',-apple-system,sans-serif;--mono:'JetBrains Mono',monospace;
+    --ink:#1B222B;--soft:#5A6675;--faint:#96A0AD;
+    --line:#EAEDF1;--hair:rgba(27,34,43,.07);
+    --bg:#FBFCFD;--card:#FFFFFF;
+    --acc:#43689E;--acc-deep:#33547E;--teal:#3C8A86;
+    --grad:linear-gradient(122deg,#4C6FA0 0%,#4A928C 100%);
+    --shadow:0 1px 2px rgba(24,38,60,.04), 0 14px 34px -18px rgba(24,38,60,.14);
+    --shadow-h:0 2px 4px rgba(24,38,60,.05), 0 22px 46px -20px rgba(24,38,60,.20);
+    --font:'Inter','Noto Sans TC',-apple-system,BlinkMacSystemFont,sans-serif;
+    --mono:'JetBrains Mono',ui-monospace,monospace;
+    --ease:cubic-bezier(.22,.7,.2,1);
   }
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;font-size:16px}
-  .page{max-width:840px;margin:0 auto;padding:56px 28px 100px}
-  .zh{color:var(--faint);font-weight:400}
-  .tag{color:var(--acc);font-weight:700;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
-  h1{font-size:40px;line-height:1.12;letter-spacing:-.02em;margin:14px 0 6px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-  .h1zh{font-size:20px;color:var(--soft);font-weight:500;margin-bottom:14px}
-  .lead{font-size:18px;color:var(--soft);line-height:1.55}
-  .lead .zh{display:block;font-size:15px;margin-top:4px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-  .chip{font-size:13px;font-family:var(--mono);color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:20px;padding:6px 13px}
+  html{scroll-behavior:smooth}
+  body{
+    color:var(--ink);font-family:var(--font);line-height:1.62;font-size:16px;
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    background:
+      radial-gradient(1100px 620px at 12% -8%, rgba(67,104,158,.055), transparent 62%),
+      radial-gradient(940px 520px at 104% -2%, rgba(60,138,134,.05), transparent 58%),
+      linear-gradient(180deg,#FCFDFE 0%, #FAFBFC 100%);
+    background-attachment:fixed;
+  }
+  .page{max-width:830px;margin:0 auto;padding:76px 30px 110px}
 
-  .sec{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:46px 0 4px;display:flex;align-items:center;gap:10px}
-  .sec::before{content:'';width:22px;height:2px;background:var(--grad);border-radius:2px}
-  .sec .zh{font-size:13px;letter-spacing:0;text-transform:none}
-  .sectitle{font-size:22px;font-weight:600;margin:6px 0 18px;letter-spacing:-.01em}
+  .zh{color:var(--faint);font-weight:400}
+
+  /* header */
+  .over{display:inline-flex;align-items:center;gap:9px;font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+  .over::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--grad)}
+  h1{font-size:44px;line-height:1.1;letter-spacing:-.022em;font-weight:700;color:var(--ink);margin:20px 0 8px}
+  .h1zh{font-size:19px;color:var(--soft);font-weight:500;letter-spacing:.01em}
+  .h1rule{width:56px;height:3px;border-radius:3px;background:var(--grad);margin:18px 0 22px}
+  .lead{font-size:18.5px;color:var(--ink);line-height:1.55;font-weight:400;max-width:70ch}
+  .lead .zh{display:block;font-size:15px;color:var(--soft);margin-top:6px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 10px;margin-top:22px}
+  .meta span{font-size:12.5px;color:var(--soft);border:1px solid var(--line);background:rgba(255,255,255,.6);border-radius:999px;padding:5px 13px;backdrop-filter:blur(2px)}
+
+  /* section head */
+  .sec{display:flex;align-items:center;gap:11px;margin:52px 0 16px}
+  .sec::before{content:'';width:20px;height:2px;border-radius:2px;background:var(--grad);flex:0 0 auto}
+  .sec .l{font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+  .sec .zh{font-size:12px;color:var(--faint);letter-spacing:.02em}
+  .sectitle{font-size:22px;font-weight:600;letter-spacing:-.012em;margin:0 0 20px;color:var(--ink)}
 
   .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:680px){.grid4{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
 
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 18px;border-top:3px solid var(--acc)}
-  .stat:nth-child(2),.stat:nth-child(3){border-top-color:var(--teal)}
-  .stat .v{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1;color:var(--acc)}
-  .stat:nth-child(2) .v,.stat:nth-child(3) .v{color:var(--teal)}
-  .stat .u{font-size:14px;font-weight:600;margin-top:9px}
-  .stat .z{font-size:13px;color:var(--faint);margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--hair);border-radius:16px;box-shadow:var(--shadow);transition:transform .3s var(--ease), box-shadow .3s var(--ease)}
+  .panel:hover{transform:translateY(-3px);box-shadow:var(--shadow-h)}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-  .card h3{font-size:17px;font-weight:600;margin-bottom:5px}
-  .card h3 .zh{font-weight:400;font-size:13px;margin-left:6px}
-  .card p{font-size:14.5px;color:var(--soft)}
-  .card p .zh{display:block;font-size:13px;margin-top:3px}
-  .card.a{border-left:4px solid var(--acc)}
-  .card.t{border-left:4px solid var(--teal)}
+  .stat{padding:22px 20px}
+  .stat .v{font-size:33px;font-weight:600;letter-spacing:-.02em;line-height:1;color:var(--acc-deep);font-variant-numeric:tabular-nums}
+  .stat .u{font-size:13.5px;font-weight:600;color:var(--ink);margin-top:11px}
+  .stat .z{font-size:12.5px;color:var(--faint);margin-top:3px}
 
-  /* pipeline flow */
-  .flow{display:flex;flex-direction:column;gap:10px;margin-top:4px}
-  .frow{display:flex;gap:12px}
-  .node{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
-  .node .t{font-weight:600;font-size:15.5px}
-  .node .s{font-size:12.5px;color:var(--faint);font-family:var(--mono);margin-top:2px}
-  .node.bq{background:var(--grad);border:none;color:#fff;text-align:center;padding:20px}
-  .node.bq .t{font-size:22px;color:#fff}
-  .node.bq .s{color:rgba(255,255,255,.9);font-family:var(--font);margin-top:4px}
-  .arrow{text-align:center;color:var(--teal);font-size:18px;font-family:var(--mono);letter-spacing:.03em}
-  .arrow span{color:var(--faint);font-size:12.5px}
+  .card{padding:22px 22px}
+  .card h3{font-size:16.5px;font-weight:600;margin-bottom:7px;display:flex;align-items:baseline;gap:8px}
+  .card h3 .zh{font-weight:400;font-size:13px}
+  .card p{font-size:14.5px;color:var(--soft);line-height:1.55}
+  .card p .zh{display:block;font-size:12.5px;color:var(--faint);margin-top:4px}
 
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  /* pipeline */
+  .flow{display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .frow{display:flex;gap:14px}
+  .node{flex:1;padding:17px 18px;background:var(--card);border:1px solid var(--hair);border-radius:14px;box-shadow:var(--shadow)}
+  .node .t{font-weight:600;font-size:15.5px;display:flex;align-items:center;gap:8px}
+  .node .s{font-size:12px;color:var(--faint);margin-top:3px;font-family:var(--mono);letter-spacing:-.01em}
+  .node .rs{font-size:13px;color:var(--soft);margin-top:4px;font-family:var(--font)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .dot.b{background:var(--acc)}.dot.t{background:var(--teal)}
+  .node.bq{background:var(--grad);border:none;text-align:center;padding:26px 18px;box-shadow:0 16px 40px -16px rgba(52,92,140,.55)}
+  .node.bq .t{justify-content:center;font-size:21px;color:#fff;letter-spacing:.01em}
+  .node.bq .s{color:rgba(255,255,255,.9);font-family:var(--font);font-size:13px;margin-top:5px}
+  .conn{display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 0}
+  .conn .ln{width:1.5px;height:18px;background:linear-gradient(var(--faint),rgba(150,160,173,.15))}
+  .conn .cl{font-size:11.5px;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   @media(max-width:680px){.steps{grid-template-columns:1fr 1fr}}
-  .step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 14px}
-  .step .n{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--acc);background:var(--acc-soft);width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center}
-  .step .st{font-weight:600;font-size:15px;margin:10px 0 3px}
-  .step .st .zh{font-weight:400;font-size:12.5px;color:var(--faint);margin-left:4px}
-  .step .sp{font-size:12.5px;color:var(--soft);line-height:1.45}
+  .step{padding:20px 18px;background:var(--card);border:1px solid var(--hair);border-radius:14px;box-shadow:var(--shadow);transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+  .step:hover{transform:translateY(-3px);box-shadow:var(--shadow-h)}
+  .step .n{font-size:12px;font-weight:600;color:var(--acc);letter-spacing:.12em;font-family:var(--mono)}
+  .step .st{font-weight:600;font-size:15px;margin:9px 0 5px;display:flex;align-items:baseline;gap:7px}
+  .step .st .zh{font-weight:400;font-size:12px;color:var(--faint)}
+  .step .sp{font-size:12.5px;color:var(--soft);line-height:1.5}
+  .step .sp .zh{display:block;color:var(--faint);margin-top:2px}
 
-  .trust{background:var(--teal-soft);border:1px solid #CDE5E2;border-radius:16px;padding:24px;margin-top:4px}
-  .trust .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-  .trust .big{font-family:var(--mono);font-size:44px;font-weight:700;color:var(--teal);line-height:1}
-  .trust .lede{font-size:15px;color:var(--ink);flex:1;min-width:240px}
-  .trust .lede .zh{display:block;font-size:13px;margin-top:3px}
-  .fgg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-  @media(max-width:680px){.fgg{grid-template-columns:1fr}}
-  .fgg .m{background:#fff;border:1px solid #CDE5E2;border-radius:10px;padding:14px}
-  .fgg .m .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-family:var(--mono)}
-  .fgg .m .d{font-size:13px;color:var(--soft);margin-top:5px;line-height:1.4}
-  .quote{margin-top:16px;font-size:15px;font-style:italic;color:var(--ink)}
-  .quote .zh{display:block;font-style:normal;font-size:13px;color:var(--faint);margin-top:3px}
+  /* run note */
+  .run{padding:22px 24px;background:linear-gradient(180deg,rgba(60,138,134,.05),rgba(60,138,134,.02));border:1px solid rgba(60,138,134,.16);border-radius:16px}
+  .run p{font-size:15px;color:var(--ink);line-height:1.55}
+  .run p strong{font-weight:600}
+  .run .zh{display:block;font-size:13px;color:var(--soft);margin-top:5px}
 
-  .capgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  /* capabilities */
+  .capgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
   @media(max-width:680px){.capgrid{grid-template-columns:1fr}}
-  .cap{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-  .cap .k{font-weight:600;font-size:15px;color:var(--acc)}
-  .cap .d{font-size:13px;color:var(--soft);margin-top:2px}
-  .cap .d .zh{display:block;font-size:12.5px;margin-top:1px}
+  .cap{padding:20px 20px}
+  .cap .k{font-weight:600;font-size:15.5px;color:var(--ink);display:flex;align-items:baseline;gap:8px}
+  .cap .k::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--grad);align-self:center;flex:0 0 auto}
+  .cap .k .zh{font-weight:400;font-size:12.5px;color:var(--faint)}
+  .cap .d{font-size:13px;color:var(--soft);margin-top:7px;line-height:1.55;padding-left:14px}
+  .cap .d .zh{display:block;font-size:12.5px;color:var(--faint);margin-top:3px}
 
-  .foot{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--faint);font-family:var(--mono)}
+  .foot{margin-top:60px;padding-top:22px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);display:flex;flex-wrap:wrap;gap:6px 14px}
+  .foot b{font-weight:600;color:var(--soft)}
+  .foot a{color:var(--soft);text-decoration:none;border-bottom:1px solid var(--line)}
+  .foot a:hover{color:var(--acc)}
+
+  /* motion — restrained scroll reveal */
+  .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease), transform .7s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.panel,.step{transition:none}}
 </style>
 </head>
 <body>
 <div class="page">
 
-  <div class="tag">AI Solution</div>
-  <h1>Automated Ad-Reporting Pipeline</h1>
-  <div class="h1zh">自動化廣告報表管線</div>
-  <div class="lead">A paid data connector, replaced by a pipeline the client owns — with monthly ad billing automated end to end.
+  <div class="reveal"><span class="over">AI Solution</span></div>
+  <h1 class="reveal">Automated Ad-Reporting Pipeline</h1>
+  <div class="h1zh reveal">自動化廣告報表管線</div>
+  <div class="h1rule reveal"></div>
+  <div class="lead reveal">A paid data connector, replaced by a pipeline the client owns — with monthly ad billing automated end to end.
     <span class="zh">把付費連接器換成客戶自有的管線，並將每月廣告請款端到端自動化。</span></div>
-  <div class="chips"><span class="chip">E-commerce client (anonymized)</span><span class="chip">End-to-end design &amp; build</span><span class="chip">BigQuery · Looker Studio · Sheets → Gmail</span></div>
+  <div class="meta reveal"><span>E-commerce client (anonymized)</span><span>End-to-end design &amp; build</span><span>BigQuery · Looker Studio · Sheets → Gmail</span></div>
 
-  <div class="sec">At a glance <span class="zh">成果一覽</span></div>
+  <div class="sec reveal"><span class="l">At a glance</span><span class="zh">成果一覽</span></div>
   <div class="grid4">
-    <div class="stat"><div class="v">4–6</div><div class="u">working days</div><div class="z">建置（一次性）</div></div>
-    <div class="stat"><div class="v">~$6.5k</div><div class="u">saved / year</div><div class="z">退掉 SaaS 訂閱</div></div>
-    <div class="stat"><div class="v">~2 hrs</div><div class="u">saved / month</div><div class="z">省下手工對帳</div></div>
-    <div class="stat"><div class="v">100%</div><div class="u">owned</div><div class="z">不被廠商綁定</div></div>
+    <div class="panel stat reveal"><div class="v">4–6</div><div class="u">working days</div><div class="z">建置（一次性）</div></div>
+    <div class="panel stat reveal"><div class="v">~$6.5k</div><div class="u">saved / year</div><div class="z">省下 SaaS 訂閱</div></div>
+    <div class="panel stat reveal"><div class="v">~2 hrs</div><div class="u">saved / month</div><div class="z">省下手工對帳</div></div>
+    <div class="panel stat reveal"><div class="v">100%</div><div class="u">owned</div><div class="z">不被廠商綁定</div></div>
   </div>
 
-  <div class="sec">The problem <span class="zh">問題</span></div>
-  <div class="sectitle">Two leaks in a flow that otherwise worked</div>
+  <div class="sec reveal"><span class="l">The problem</span><span class="zh">要解決的問題</span></div>
+  <div class="sectitle reveal">Two problems to be solved</div>
   <div class="grid2">
-    <div class="card"><h3>Paid connector <span class="zh">付費連接器</span></h3><p>A Supermetrics / Windsor.ai-type SaaS, just to move ad data into Looker Studio.<span class="zh">用付費 SaaS，只為了把資料搬進 Looker Studio。</span></p></div>
-    <div class="card"><h3>Manual every month <span class="zh">每月手工</span></h3><p>Report compiled and billing email written by hand, month after month.<span class="zh">月報與請款信全靠手工，月月重來。</span></p></div>
+    <div class="panel card reveal"><h3>Paid connector <span class="zh">付費連接器</span></h3><p>A Supermetrics / Windsor.ai-type SaaS, just to move ad data into Looker Studio.<span class="zh">用付費 SaaS，只為了把資料搬進 Looker Studio。</span></p></div>
+    <div class="panel card reveal"><h3>Manual every month <span class="zh">每月手工</span></h3><p>Report compiled and billing email written by hand, month after month.<span class="zh">月報與請款信全靠手工，月月重來。</span></p></div>
   </div>
 
-  <div class="sec">Architecture <span class="zh">系統架構</span></div>
-  <div class="sectitle">One owned pipeline → two automated branches</div>
+  <div class="sec reveal"><span class="l">Solution</span><span class="zh">解決方案</span></div>
+  <div class="sectitle reveal">One owned pipeline → two automated branches</div>
   <div class="flow">
-    <div class="frow">
+    <div class="frow reveal">
       <div class="node"><div class="t">Facebook Ads</div><div class="s">Marketing API</div></div>
       <div class="node"><div class="t">Google Ads</div><div class="s">Google Ads API</div></div>
     </div>
-    <div class="arrow">↓ &nbsp;<span>API · synced daily · incremental &amp; idempotent　每日同步</span></div>
-    <div class="node bq"><div class="t">BigQuery</div><div class="s">the warehouse they own · replaces the paid connector　自有資料倉儲</div></div>
-    <div class="arrow">↓</div>
-    <div class="frow">
-      <div class="node" style="border-left:4px solid var(--acc)"><div class="t">Route A · BI</div><div class="s" style="font-family:var(--font);color:var(--soft)">Looker Studio, refreshed daily　每日更新儀表板</div></div>
-      <div class="node" style="border-left:4px solid var(--teal)"><div class="t">Route B · Reporting</div><div class="s" style="font-family:var(--font);color:var(--soft)">Sheets → Gmail billing draft　自動月報＋請款草稿</div></div>
+    <div class="conn reveal"><div class="ln"></div><div class="cl">API · synced daily 每日同步</div><div class="ln"></div></div>
+    <div class="node bq reveal"><div class="t">BigQuery</div><div class="s">the warehouse by own · replaces the paid connector　自有資料倉儲</div></div>
+    <div class="conn reveal"><div class="ln"></div></div>
+    <div class="frow reveal">
+      <div class="node"><div class="t"><span class="dot b"></span>Route A · BI</div><div class="rs">Looker Studio, refreshed daily　每日更新儀表板</div></div>
+      <div class="node"><div class="t"><span class="dot t"></span>Route B · Reporting</div><div class="rs">Sheets → Gmail billing draft　自動月報＋請款草稿</div></div>
     </div>
   </div>
 
-  <div class="sec">Route B, step by step <span class="zh">自動月報流程</span></div>
+  <div class="sec reveal"><span class="l">Route B, step by step</span><span class="zh">自動月報流程</span></div>
   <div class="steps">
-    <div class="step"><div class="n">01</div><div class="st">Pull <span class="zh">取數</span></div><div class="sp">Monthly figures per market from BigQuery.<span class="zh">各市場當月數字。</span></div></div>
-    <div class="step"><div class="n">02</div><div class="st">Write <span class="zh">寫表</span></div><div class="sp">Append the month's column to the report sheets.<span class="zh">補上當月欄位。</span></div></div>
-    <div class="step"><div class="n">03</div><div class="st">Check <span class="zh">驗證</span></div><div class="sp">Verify the month is complete before writing.<span class="zh">先驗資料齊全。</span></div></div>
-    <div class="step"><div class="n">04</div><div class="st">Draft <span class="zh">草稿</span></div><div class="sp">Generate a Gmail billing draft for review.<span class="zh">產生請款草稿待審。</span></div></div>
+    <div class="step reveal"><div class="n">01</div><div class="st">Pull <span class="zh">取數</span></div><div class="sp">Monthly figures per market from BigQuery.<span class="zh">各市場當月數字。</span></div></div>
+    <div class="step reveal"><div class="n">02</div><div class="st">Write <span class="zh">寫表</span></div><div class="sp">Append the month's column to the report sheets.<span class="zh">補上當月欄位。</span></div></div>
+    <div class="step reveal"><div class="n">03</div><div class="st">Check <span class="zh">驗證</span></div><div class="sp">Verify the month is complete before writing.<span class="zh">先驗資料齊全。</span></div></div>
+    <div class="step reveal"><div class="n">04</div><div class="st">Draft <span class="zh">草稿</span></div><div class="sp">Generate a Gmail billing draft for review.<span class="zh">產生請款草稿待審。</span></div></div>
   </div>
 
-  <div class="sec">How it runs <span class="zh">運作方式</span></div>
-  <div class="card t"><p style="font-size:15px;color:var(--ink)">Runs on a monthly schedule, prepares everything, then notifies for review — <strong>automated, but human-approved before every send.</strong><span class="zh">每月排程備好後通知審核 —— 自動化，但每次寄出前保留人工把關。</span></p></div>
+  <div class="sec reveal"><span class="l">How it runs</span><span class="zh">運作方式</span></div>
+  <div class="run reveal"><p>Runs on a monthly schedule, prepares everything, then notifies for review — <strong>automated, but human-approved before every send.</strong><span class="zh">每月排程備好後通知審核 —— 自動化，但每次寄出前保留人工把關。</span></p></div>
 
-  <div class="sec">What this demonstrates <span class="zh">展現的能力</span></div>
+  <div class="sec reveal"><span class="l">What this demonstrates</span><span class="zh">展現的能力</span></div>
   <div class="capgrid">
-    <div class="cap"><div class="k">Spot the workflow <span class="zh">診斷</span></div><div class="d">Find the costly, repeatable work worth automating.<span class="zh">找出高成本、可自動化的重複流程。</span></div></div>
-    <div class="cap"><div class="k">Map the data pipeline <span class="zh">理出資料管線</span></div><div class="d">Fluent across API, database, data reconciliation, front-end and back-end — the whole pipeline actually ships and runs smoothly.<span class="zh">橫跨 API、資料庫、資料比對、前端與後端的知識，讓整條管線真的跑得順。</span></div></div>
-    <div class="cap"><div class="k">Product thinking <span class="zh">產品思維</span></div><div class="d">Built for a future public rollout — early access is planned via an invite-only whitelist.<span class="zh">以未來對外開放為前提設計，測試名單預計採白名單邀請制加入。</span></div></div>
-    <div class="cap"><div class="k">Leverage <span class="zh">一套系統、多面向</span></div><div class="d">One build already optimizes two fronts — BI and automated billing. Stays flexible to solve more.<span class="zh">一套系統同時優化兩個面向（BI 呈現與自動化請款），且保有彈性可延伸解決更多面向。</span></div></div>
+    <div class="panel cap reveal"><div class="k">Spot the workflow <span class="zh">診斷</span></div><div class="d">Find the costly, repeatable work worth automating.<span class="zh">找出高成本、可自動化的重複流程。</span></div></div>
+    <div class="panel cap reveal"><div class="k">Map the data pipeline <span class="zh">理出資料管線</span></div><div class="d">Fluent across API, database, data reconciliation, front-end and back-end — the whole pipeline actually ships and runs smoothly.<span class="zh">橫跨 API、資料庫、資料比對、前端與後端的知識，讓整條管線真的跑得順。</span></div></div>
+    <div class="panel cap reveal"><div class="k">Product thinking <span class="zh">產品思維</span></div><div class="d">Built for a future public rollout — early access is planned via an invite-only whitelist.<span class="zh">以未來對外開放為前提設計，測試名單預計採白名單邀請制加入。</span></div></div>
+    <div class="panel cap reveal"><div class="k">Leverage <span class="zh">一套系統、多面向</span></div><div class="d">One build already optimizes two fronts — BI and automated billing. Stays flexible to solve more.<span class="zh">一套系統同時優化兩個面向（BI 呈現與自動化請款），且保有彈性可延伸解決更多面向。</span></div></div>
   </div>
 
-  <div class="foot">Mark Chen · AI Solution Consultant · yang10824m@gmail.com · linkedin.com/in/markchen2020</div>
+  <div class="foot reveal"><b>Mark Chen</b><span>AI Solution Consultant</span><a href="mailto:yang10824m@gmail.com">yang10824m@gmail.com</a><a href="https://linkedin.com/in/markchen2020">linkedin.com/in/markchen2020</a></div>
 
 </div>
+<script>
+  (function(){
+    var els=[].slice.call(document.querySelectorAll('.reveal'));
+    if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+      els.forEach(function(el){el.classList.add('in')});return;
+    }
+    if(!('IntersectionObserver' in window)){els.forEach(function(el){el.classList.add('in')});return;}
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          var el=e.target, sibs=[].slice.call((el.parentNode||document).children).filter(function(n){return n.classList&&n.classList.contains('reveal')});
+          var i=sibs.indexOf(el); el.style.transitionDelay=(i>0?Math.min(i,5)*0.05:0)+'s';
+          el.classList.add('in'); io.unobserve(el);
+        }
+      });
+    },{threshold:.14, rootMargin:'0px 0px -8% 0px'});
+    els.forEach(function(el){io.observe(el)});
+  })();
+</script>
 </body>
 </html>
