@@ -107,27 +107,27 @@
   <div class="sec">At a glance <span class="zh">成果一覽</span></div>
   <div class="grid4">
     <div class="stat"><div class="v">4–6</div><div class="u">working days</div><div class="z">建置（一次性）</div></div>
-    <div class="stat"><div class="v">~$6.5k</div><div class="u">saved / year</div><div class="z">退掉 SaaS 訂閱</div></div>
+    <div class="stat"><div class="v">~$6.5k</div><div class="u">saved / year</div><div class="z">省下 SaaS 訂閱</div></div>
     <div class="stat"><div class="v">~2 hrs</div><div class="u">saved / month</div><div class="z">省下手工對帳</div></div>
     <div class="stat"><div class="v">100%</div><div class="u">owned</div><div class="z">不被廠商綁定</div></div>
   </div>
 
-  <div class="sec">The problem <span class="zh">問題</span></div>
-  <div class="sectitle">Two leaks in a flow that otherwise worked</div>
+  <div class="sec">The problem <span class="zh">要解決的問題</span></div>
+  <div class="sectitle">Two problems to be solved</div>
   <div class="grid2">
     <div class="card"><h3>Paid connector <span class="zh">付費連接器</span></h3><p>A Supermetrics / Windsor.ai-type SaaS, just to move ad data into Looker Studio.<span class="zh">用付費 SaaS，只為了把資料搬進 Looker Studio。</span></p></div>
     <div class="card"><h3>Manual every month <span class="zh">每月手工</span></h3><p>Report compiled and billing email written by hand, month after month.<span class="zh">月報與請款信全靠手工，月月重來。</span></p></div>
   </div>
 
-  <div class="sec">Architecture <span class="zh">系統架構</span></div>
+  <div class="sec">Solution <span class="zh">解決方案</span></div>
   <div class="sectitle">One owned pipeline → two automated branches</div>
   <div class="flow">
     <div class="frow">
       <div class="node"><div class="t">Facebook Ads</div><div class="s">Marketing API</div></div>
       <div class="node"><div class="t">Google Ads</div><div class="s">Google Ads API</div></div>
     </div>
-    <div class="arrow">↓ &nbsp;<span>API · synced daily · incremental &amp; idempotent　每日同步</span></div>
-    <div class="node bq"><div class="t">BigQuery</div><div class="s">the warehouse they own · replaces the paid connector　自有資料倉儲</div></div>
+    <div class="arrow">↓ &nbsp;<span>API · synced daily 每日同步</span></div>
+    <div class="node bq"><div class="t">BigQuery</div><div class="s">the warehouse by own · replaces the paid connector　自有資料倉儲</div></div>
     <div class="arrow">↓</div>
     <div class="frow">
       <div class="node" style="border-left:4px solid var(--acc)"><div class="t">Route A · BI</div><div class="s" style="font-family:var(--font);color:var(--soft)">Looker Studio, refreshed daily　每日更新儀表板</div></div>
